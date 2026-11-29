@@ -106,7 +106,22 @@ Actual test execution results, including passed tests, failed tests and observat
 
 No test results are assumed in this section.
 
-## 9. Conclusion
+### 9. Limitations
+
+- The accuracy of disruption analysis depends on the quality and availability of supply-chain data.
+- The current weighted risk-scoring approach may not capture every complex supply-chain dependency.
+- Incomplete or outdated data may affect the identification of affected companies.
+- Prediction results require proper testing and validation before being used for real-world decisions.
+
+### 10. Future Scope
+
+- **Real-Time News Analysis:** Integrate NLP techniques to extract supply-chain disruption information from news articles.
+- **Advanced Prediction:** Explore Graph Neural Networks (GNNs) to improve disruption impact prediction.
+- **Live Data Integration:** Connect the system with updated supply-chain and port information.
+- **Improved Visualisation:** Enhance the dashboard to display disruption paths and affected companies more clearly.
+- **Better Accuracy:** Evaluate prediction results using real-world datasets and suitable performance metrics.
+
+## 11. Conclusion
 
 AtmoGraph – Supply Chain Ripple Effect Predictor aims to provide an intelligent approach to identifying and analysing supply chain disruptions. By combining graph database technology, Python-based data processing, graph analysis and interactive visualisation, the system helps understand how a disruption in one part of the supply chain can affect other connected businesses.
 
