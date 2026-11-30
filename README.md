@@ -113,16 +113,19 @@ The system aims to help logistics managers identify potential risks earlier and 
 
 ## 9. Project Status
 
-**Current Phase:** Initial Development
+**Current Phase:** Initial Development and Documentation
 
-The project is currently in the graph foundation and system setup stage.
+The project is currently in the planning, documentation, and system design stage.
 
-Further development, model training, integration, and evaluation will be carried out according to the development roadmap.
+## Completed Activities
+-Initial project structure and objectives documented.
+-Supply chain graph database schema reviewed and documented.
+-System architecture and technology stack identified.
+-Initial project report prepared.
 
----
-
-**Project Name:** AtmoGraph – Supply Chain Ripple Effect Predictor
-
-**Domain:** Artificial Intelligence / Machine Learning / Supply Chain Analytics
-
-**Repository:** AtmoGraph-Supply-Chain-Predictor
+## Upcoming Activities
+-Neo4j database setup and graph creation.
+-Development of the backend APIs using FastAPI.
+-News ingestion and NLP pipeline development.
+-Graph Neural Network development and evaluation.
+-Frontend integration and dashboard development.
