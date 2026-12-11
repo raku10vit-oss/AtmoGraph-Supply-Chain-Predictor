@@ -32,7 +32,7 @@ BATCH_SIZE = 1000
 
 def get_driver():
     driver = GraphDatabase.driver(
-        settings.neo4j_uri, auth=(settings.neo4j_user, settings.neo4j_password)
+        settings.neo4j_uri.replace("neo4j+s://", "neo4j+ssc://").replace("bolt+ssc://", "neo4j+ssc://"), auth=(settings.neo4j_user, settings.neo4j_password)
     )
     driver.verify_connectivity()
     return driver
@@ -102,7 +102,7 @@ def main():
     print("-" * 60)
 
     driver = get_driver()
-    with driver.session(database="neo4j") as session:
+    with driver.session(database="0f9c728d") as session:
         print("  Step 1/2 — AnonNode nodes …")
         n = import_anon_nodes(session, nodes_df)
         print(f"  ✓ {n:,} AnonNode nodes created")

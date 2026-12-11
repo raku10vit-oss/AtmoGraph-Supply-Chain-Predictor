@@ -38,15 +38,20 @@ EXPECTED = {
 
 
 def get_driver():
+    uri = settings.neo4j_uri.replace(
+        "bolt+ssc://", "neo4j+ssc://"
+    ).replace("neo4j+s://", "neo4j+ssc://")
+
     return GraphDatabase.driver(
-        settings.neo4j_uri, auth=(settings.neo4j_user, settings.neo4j_password)
+        uri,
+        auth=(settings.neo4j_user, settings.neo4j_password)
     )
 
 
 def run_checks(driver):
     failures = []
 
-    with driver.session(database="neo4j") as session:
+    with driver.session(database="0f9c728d") as session:
         # Node label counts
         node_rows = session.run(
             "MATCH (n) WITH labels(n)[0] AS lbl, count(n) AS cnt RETURN lbl, cnt"

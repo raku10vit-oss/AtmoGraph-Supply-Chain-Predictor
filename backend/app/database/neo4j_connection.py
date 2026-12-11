@@ -1,3 +1,4 @@
+
 """
 AtmoGraph – Neo4j Connection Manager
 Manages a single driver instance shared across all requests.
@@ -19,19 +20,22 @@ class Neo4jConnection:
     def __init__(self) -> None:
         self._driver: Optional[Driver] = None
 
-    # ── Lifecycle ──────────────────────────────────────────────────────────────
-
     def connect(self) -> None:
         """Open the driver and verify connectivity."""
         try:
+            uri = settings.neo4j_uri.replace(
+                "bolt+ssc://", "neo4j+ssc://"
+            ).replace("neo4j+s://", "neo4j+ssc://")
+
             self._driver = GraphDatabase.driver(
-                settings.neo4j_uri,
+                uri,
                 auth=(settings.neo4j_user, settings.neo4j_password),
             )
             self._driver.verify_connectivity()
-            logger.info("✅ Neo4j connected → %s", settings.neo4j_uri)
+            logger.info("Neo4j connected successfully → %s", uri)
+
         except Exception as exc:
-            logger.error("❌ Neo4j connection failed: %s", exc)
+            logger.error("Neo4j connection failed: %s", exc)
             raise
 
     def close(self) -> None:
@@ -50,27 +54,19 @@ class Neo4jConnection:
         except Exception:
             return False
 
-    # ── Query helper ───────────────────────────────────────────────────────────
-
     def query(
         self,
         cypher: str,
         parameters: Optional[Dict[str, Any]] = None,
-        database: str = "neo4j",
+        database: str = "0f9c728d",
     ) -> List[Dict[str, Any]]:
-        """
-        Execute a Cypher query and return a list of dicts.
-        Each dict corresponds to one result record.
-        """
+        """Execute a Cypher query and return results."""
         if not self._driver:
-            raise RuntimeError(
-                "Neo4j driver is not connected. "
-                "Start Neo4j and ensure .env credentials are correct."
-            )
+            raise RuntimeError("Neo4j driver is not connected.")
+
         with self._driver.session(database=database) as session:
             result = session.run(cypher, parameters or {})
             return [record.data() for record in result]
 
 
-# Single global instance imported throughout the application
 neo4j_conn = Neo4jConnection()

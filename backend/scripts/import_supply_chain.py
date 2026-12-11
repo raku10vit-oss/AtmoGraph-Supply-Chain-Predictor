@@ -37,13 +37,19 @@ CSV_PATH = os.path.join(REPO_ROOT, "data", "supply_network", "supplychainKG_clea
 BATCH_SIZE = 500
 
 
+
 def get_driver():
+    uri = settings.neo4j_uri.replace(
+        "bolt+ssc://", "neo4j+ssc://"
+    ).replace("neo4j+s://", "neo4j+ssc://")
+
     driver = GraphDatabase.driver(
-        settings.neo4j_uri,
+        uri,
         auth=(settings.neo4j_user, settings.neo4j_password),
     )
     driver.verify_connectivity()
     return driver
+
 
 
 def run_batch(session, cypher: str, rows: list[dict]) -> int:
@@ -254,7 +260,7 @@ def main():
     print("-" * 60)
 
     driver = get_driver()
-    with driver.session(database="neo4j") as session:
+    with driver.session(database="0f9c728d") as session:
         print("  Step 1/6 — Countries …")
         n = import_countries(session, all_countries)
         print(f"  ✓ {n:,} country nodes created")

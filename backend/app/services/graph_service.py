@@ -159,8 +159,8 @@ def get_graph(limit: int = 150, label: Optional[str] = None) -> GraphModel:
     # Default: top Company nodes by degree
     q = """
     MATCH (n:Company)
-    WITH n, size((n)-[:SUPPLIES_TO]->()) AS out_deg
-    ORDER BY out_deg DESC
+    WITH n, COUNT { (n)-[:SUPPLIES_TO]->() } AS out_degree
+    ORDER BY out_degree DESC
     LIMIT $limit
     WITH collect(n) AS top_nodes
     UNWIND top_nodes AS n
