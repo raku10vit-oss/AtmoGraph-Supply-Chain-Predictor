@@ -512,108 +512,134 @@ def get_disruptions(limit: int = 20) -> List[DisruptionEventModel]:
     return result
 
 
+
 def get_affected_companies(limit: int = 50) -> List[AffectedCompanyModel]:
     """
-    Return companies at risk, scored by combining port exposure, concentration
-    and industry vulnerability based on their KG profile.
+    Return customer companies at risk based on their actual suppliers'
+    country exposure, supplier concentration, industry vulnerability,
+    and shipping delay risk.
     """
     cache = _load_port_cache()
     kg = _load_kg()
 
     country_risks = cache.get("country_risk", {})
-    industry_risks = cache.get("industry_risk", {})
+    COUNTRY_MAP = {
+        "U.S.A.": "United States",
+        "U.S.A": "United States",
+        "USA": "United States",
+    }
 
-    COUNTRY_MAP = {"U.S.A.": "United States", "U.S.A": "United States", "USA": "United States"}
-    def _cmap(c): return COUNTRY_MAP.get(c, c)
+    country_risk_lookup = {}
+    for country, value in country_risks.items():
+        score = value.get("risk_score", 0.0)
+        country_risk_lookup[country] = score
+        country_risk_lookup[COUNTRY_MAP.get(country, country)] = score
 
-    # Build risk lookup with both original and mapped names
-    country_risk_lookup: Dict[str, float] = {}
-    for c, v in country_risks.items():
-        country_risk_lookup[c] = v.get("risk_score", 0.0)
-        country_risk_lookup[_cmap(c)] = v.get("risk_score", 0.0)
+    supplier_counts = kg.groupby("Customer").size().to_dict()
+    customer_counts = kg.groupby("Supplier").size().to_dict()
 
-    # Aggregate per company
-    supplier_counts = kg.groupby("Supplier").size().to_dict()
-    customer_counts = kg.groupby("Customer").size().to_dict()
+    companies = {}
 
-    # Companies whose supplier country has disruption history
-    companies: Dict[str, dict] = {}
     for _, row in kg.iterrows():
-        supplier = row["Supplier"]
-        sup_country = str(row.get("Supplier Country", "") or "")
-        sup_industry = str(row.get("Supplier Industry", "") or "")
+        company = row["Customer"]
+        supplier_country = str(row.get("Supplier Country", "") or "")
+        supplier_industry = str(row.get("Supplier Industry", "") or "")
+        country_risk = country_risk_lookup.get(supplier_country, 0.0)
+        if country_risk < 0.1:
+            continue
 
-        c_risk = country_risk_lookup.get(sup_country, 0.0)
-        if c_risk < 0.1:
-            continue  # skip low-exposure companies
-
-        if supplier not in companies:
-            companies[supplier] = {
-                "name": supplier,
-                "country": sup_country,
-                "industry": sup_industry,
-                "country_risk": c_risk,
-                "supplier_count": supplier_counts.get(supplier, 0),
-                "customer_count": customer_counts.get(supplier, 0),
-                "sup_countries": [],
+        if company not in companies:
+            companies[company] = {
+                "name": company,
+                "country": row.get("Customer Country"),
+                "industry": row.get("Customer Industry"),
+                "supplier_countries": [],
+                "supplier_country_risks": [],
+                "supplier_industries": [],
+                "supplier_count": 0,
+                "customer_count": customer_counts.get(company, 0),
             }
-        companies[supplier]["sup_countries"].append(sup_country)
+
+        companies[company]["supplier_countries"].append(supplier_country)
+        companies[company]["supplier_country_risks"].append(country_risk)
+        companies[company]["supplier_industries"].append(supplier_industry)
+        companies[company]["supplier_count"] += 1
 
     results = []
+
+    active_weights = (
+        WEIGHTS["port_exposure"]
+        + WEIGHTS["concentration"]
+        + WEIGHTS["industry_vuln"]
+        + WEIGHTS["delay_risk"]
+    )
+
     for name, info in companies.items():
-        # Supplier concentration
-        conc_score, _ = _hhi_concentration(info["sup_countries"])
+        supplier_countries = info["supplier_countries"]
 
-        # Industry vulnerability
-        ind_score, _ = _industry_vulnerability(info["industry"])
-
-        # Signal 6: Shipping delay risk for this supplier's country
-        delay_score, _ = _shipping_delay_for_country(info["country"])
-
-        # Weighted aggregate (centrality/propagation skipped in bulk mode — too slow)
-        active_weights = (
-            WEIGHTS["port_exposure"]
-            + WEIGHTS["concentration"]
-            + WEIGHTS["industry_vuln"]
-            + WEIGHTS["delay_risk"]
+        # Average supplier-country exposure
+        country_scores = info["supplier_country_risks"]
+        country_score = (
+            sum(country_scores) / len(country_scores)
+            if country_scores else 0.0
         )
+
+        # Actual supplier-country concentration
+        conc_score, _ = _hhi_concentration(supplier_countries)
+
+        # Average supplier industry vulnerability
+        industry_scores = [
+            _industry_vulnerability(industry)[0]
+            for industry in info["supplier_industries"]
+            if industry
+        ]
+        ind_score = (
+            sum(industry_scores) / len(industry_scores)
+            if industry_scores else 0.1
+        )
+
+        # Average shipping delay risk across supplier countries
+        delay_scores = [
+            _shipping_delay_for_country(country)[0]
+            for country in set(supplier_countries)
+        ]
+        delay_score = (
+            sum(delay_scores) / len(delay_scores)
+            if delay_scores else 0.0
+        )
+
         overall = (
-            WEIGHTS["port_exposure"] * info["country_risk"]
+            WEIGHTS["port_exposure"] * country_score
             + WEIGHTS["concentration"] * conc_score
             + WEIGHTS["industry_vuln"] * ind_score
             + WEIGHTS["delay_risk"] * delay_score
         ) / active_weights
 
         overall = round(min(overall, 1.0), 4)
-        level = _risk_level(overall)
 
-        reasons = []
-        if info["country_risk"] >= 0.5:
-            reasons.append(f"Supplier country '{info['country']}' has high port disruption history")
-        if conc_score >= 0.5:
-            reasons.append(f"High supplier concentration (HHI={conc_score:.2f})")
-        if ind_score >= 0.5:
-            reasons.append(f"Industry '{info['industry']}' has high exposure to disrupted regions")
-        if not reasons:
-            reasons.append("Moderate exposure to historically disrupted supply routes")
+        reasons = [
+            "Risk calculated from actual supplier-country exposure",
+            f"Supplier-country concentration (HHI={conc_score:.2f})",
+        ]
 
         results.append(AffectedCompanyModel(
             name=name,
             country=info["country"],
             industry=info["industry"],
             risk_score=overall,
-            risk_level=level,
+            risk_level=_risk_level(overall),
             supplier_count=info["supplier_count"],
             customer_count=info["customer_count"],
-            country_risk_score=round(info["country_risk"], 4),
+            country_risk_score=round(country_score, 4),
             industry_risk_score=round(ind_score, 4),
             concentration_score=round(conc_score, 4),
             reasons=reasons,
         ))
 
-    # Sort by risk score descending
     results.sort(key=lambda x: x.risk_score, reverse=True)
     return results[:limit]
+
+
 
 
 def get_company_risk_profile(company_name: str) -> Optional[CompanyRiskProfileModel]:
