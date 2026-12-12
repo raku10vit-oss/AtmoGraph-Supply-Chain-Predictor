@@ -227,3 +227,4 @@ data/delay_prediction/*.csv
 
 # data/raw/ — raw 54 MB SynDelay file excluded; all other raw files are tracked
 data/raw/syndelay_v1.csv
+.github/*.code-search
