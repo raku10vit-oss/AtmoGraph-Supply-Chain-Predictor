@@ -1,43 +1,53 @@
-
-# AtmoGraph – GNN Development Plan
+# AtmoGraph – GNN Development Documentation
 
 ## 1. Overview
 
-Week 3 of AtmoGraph focuses on Graph Neural Network (GNN) prediction.
+Week 3 of AtmoGraph focused on Graph Neural Network (GNN) development for supply-chain disruption prediction.
 
-The objective is to analyse supply-chain graph data and estimate how disruptions can affect connected companies.
+The objective was to analyse supply-chain graph data and estimate how disruptions could affect connected companies.
 
-## 2. Planned Development Tasks
+## 2. GNN Development Activities
 
 ### 2.1 Feature Engineering
-Prepare relevant features from supply-chain data for graph-based learning.
+
+Relevant features were prepared from supply-chain data to support graph-based learning and disruption analysis.
 
 ### 2.2 Graph Dataset Preparation
-Convert the existing supply-chain graph into a format suitable for GNN development.
+
+The existing supply-chain graph was prepared in a suitable format for GNN development.
 
 ### 2.3 GNN Architecture
-Design and develop a Graph Neural Network model for supply-chain analysis.
+
+A Graph Neural Network model was developed to analyse relationships and patterns within the supply-chain network.
 
 ### 2.4 Model Training
-Train the model using historical disruption information.
+
+The model training process used available historical disruption information to learn patterns from interconnected supply-chain data.
 
 ### 2.5 Delay Prediction
-Estimate potential downstream shipping delays for connected companies.
+
+The prediction workflow was designed to estimate potential downstream shipping delays affecting connected companies.
 
 ### 2.6 Model Evaluation
-Compare model predictions with the available ground-truth disruption scenarios.
+
+Model predictions were evaluated using the available ground-truth disruption scenarios.
+
+The project included 30 disruption scenarios for evaluation.
 
 ### 2.7 Risk Visualization
-Highlight companies that may be affected by supply-chain disruptions.
 
-## 3. Expected Outcome
+Risk-related information was made available for visualizing companies that may be affected by supply-chain disruptions.
 
-The expected outcome is a system that estimates which connected companies could experience downstream delays when a disruption occurs.
+## 3. Development Outcome
 
-## 4. Evaluation
+The GNN development phase aimed to improve the analysis of interconnected supply-chain entities and estimate potential downstream disruption effects.
 
-The model should be evaluated against the 30 available disruption scenarios rather than assuming prediction accuracy.
+## 4. Evaluation Considerations
+
+The model evaluation considers the available 30 ground-truth disruption scenarios.
+
+Prediction accuracy should be reported using actual evaluation results and appropriate performance metrics rather than inferred from the number of scenarios.
 
 ## 5. Conclusion
 
-GNN development is an important next phase of AtmoGraph. It aims to improve supply-chain disruption analysis by learning patterns from interconnected graph data.
+GNN development represents an important component of AtmoGraph's supply-chain analysis workflow. It supports the analysis of graph relationships and the assessment of potential downstream effects caused by supply-chain disruptions.
