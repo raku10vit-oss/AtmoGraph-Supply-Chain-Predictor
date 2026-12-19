@@ -1,9 +1,8 @@
-
 # AtmoGraph – Dataset Documentation
 
 ## 1. Overview
 
-AtmoGraph uses supply-chain and disruption-related datasets to support graph creation, risk analysis, and prediction.
+AtmoGraph uses supply-chain, company, shipping, and disruption-related datasets to build its knowledge graph and support risk analysis and prediction.
 
 ## 2. Integrated Datasets
 
@@ -16,7 +15,7 @@ AtmoGraph uses supply-chain and disruption-related datasets to support graph cre
 
 ## 3. Data Processing Results
 
-The backend startup logs reported the following results:
+The backend startup logs reported the following processing results:
 
 - Knowledge graph rows: 16,640
 - Nodes used in PageRank: 7,245
@@ -25,19 +24,23 @@ The backend startup logs reported the following results:
 - Scenarios loaded: 30
 - Active risk signals: 6
 
+These statistics represent dataset integration and graph processing results, not prediction accuracy.
+
 ## 4. Importance of Dataset Integration
 
 - Provides information about companies and shipping activities.
 - Helps establish relationships between supply-chain entities.
-- Supports graph analysis and risk assessment.
-- Provides disruption scenarios for future model evaluation.
+- Supports graph analysis and supply-chain risk assessment.
+- Provides disruption scenarios for evaluating prediction functionality.
+- Supports the identification of potential supply-chain vulnerabilities.
 
-## 5. Current Limitations
+## 5. Data Validation and Limitations
 
-- Database import into a running Neo4j instance still needs verification.
-- Prediction performance needs evaluation against the ground-truth scenarios.
-- Data-loading statistics should not be treated as prediction accuracy.
+- Dataset quality and consistency are important for reliable analysis.
+- Prediction performance must be evaluated separately using appropriate metrics.
+- Processing statistics indicate the volume of integrated data, not model accuracy.
+- Results depend on the quality and completeness of the available datasets.
 
 ## 6. Conclusion
 
-Dataset integration and processing provide the foundation for AtmoGraph's graph analysis and risk prediction workflow.
+Dataset integration and processing provide the foundation for AtmoGraph's knowledge graph, supply-chain risk analysis, and prediction workflow. The integrated datasets support graph-based analysis and help evaluate potential disruption scenarios.
